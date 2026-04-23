@@ -1,0 +1,198 @@
+
+import os
+import json
+
+# Create main project directory
+base_dir = "/mnt/agents/output/ziro-minnu-enterprise"
+os.makedirs(base_dir, exist_ok=True)
+
+# Define full project structure
+structure = {
+    "src": {
+        "main": {
+            "main.js": "",
+            "preload.js": "",
+            "tray.js": "",
+            "ipcHandlers.js": ""
+        },
+        "renderer": {
+            "index.html": "",
+            "styles": {
+                "main.css": "",
+                "dashboard.css": "",
+                "animations.css": "",
+                "neon-theme.css": ""
+            },
+            "js": {
+                "app.js": "",
+                "dashboard.js": "",
+                "monitoring.js": "",
+                "auth.js": "",
+                "uiEffects.js": "",
+                "particles.js": "",
+                "sounds.js": ""
+            },
+            "assets": {
+                "images": {},
+                "sounds": {}
+            }
+        },
+        "services": {
+            "performanceService.js": "",
+            "driverService.js": "",
+            "licenseService.js": "",
+            "hardwareFingerprint.js": "",
+            "boostService.js": ""
+        }
+    },
+    "backend": {
+        "server.js": "",
+        "routes": {
+            "auth.js": "",
+            "license.js": "",
+            "user.js": "",
+            "subscription.js": "",
+            "admin.js": ""
+        },
+        "models": {
+            "User.js": "",
+            "License.js": "",
+            "Device.js": "",
+            "Subscription.js": ""
+        },
+        "middleware": {
+            "auth.js": "",
+            "licenseCheck.js": "",
+            "hardwareVerify.js": ""
+        },
+        "config": {
+            "database.js": "",
+            "stripe.js": "",
+            "jwt.js": ""
+        },
+        "utils": {
+            "hardwareHash.js": "",
+            "emailService.js": "",
+            "logger.js": ""
+        }
+    },
+    "build": {
+        "installer.nsh": "",
+        "icon.ico": "",
+        "banner.bmp": ""
+    },
+    "scripts": {
+        "build.bat": "",
+        "install-service.bat": "",
+        "setup.sql": ""
+    },
+    "docs": {
+        "README.md": "",
+        "INSTALL.md": "",
+        "API.md": ""
+    }
+}
+
+def create_structure(base, struct):
+    for name, content in struct.items():
+        path = os.path.join(base, name)
+        if isinstance(content, dict):
+            os.makedirs(path, exist_ok=True)
+            create_structure(path, content)
+        else:
+            os.makedirs(os.path.dirname(path) if os.path.dirname(path) else base, exist_ok=True)
+            open(path, 'w').close()
+
+create_structure(base_dir, structure)
+
+# Create root package.json
+package_json = {
+    "name": "ziro-minnu-enterprise",
+    "version": "1.0.0",
+    "description": "Premium PC Optimization & Gaming Performance Suite",
+    "main": "src/main/main.js",
+    "author": "ZIRO MINNU ENTERPRISE",
+    "license": "Commercial",
+    "scripts": {
+        "start": "electron .",
+        "dev": "concurrently \"npm run backend\" \"electron .\"",
+        "backend": "node backend/server.js",
+        "build": "electron-builder",
+        "build:win": "electron-builder --win",
+        "dist": "npm run build:win",
+        "postinstall": "electron-builder install-app-deps",
+        "service:install": "node scripts/install-service.js",
+        "service:uninstall": "node scripts/uninstall-service.js"
+    },
+    "dependencies": {
+        "electron": "^28.0.0",
+        "express": "^4.18.2",
+        "mongoose": "^8.0.0",
+        "jsonwebtoken": "^9.0.2",
+        "bcryptjs": "^2.4.3",
+        "stripe": "^14.0.0",
+        "node-windows": "^1.0.0",
+        "systeminformation": "^5.21.0",
+        "node-nvidia-gpu": "^1.0.0",
+        "ws": "^8.14.0",
+        "axios": "^1.6.0",
+        "crypto-js": "^4.2.0",
+        "uuid": "^9.0.0",
+        "dotenv": "^16.3.0",
+        "cors": "^2.8.5",
+        "helmet": "^7.1.0",
+        "express-rate-limit": "^7.1.0",
+        "winston": "^3.11.0",
+        "node-cron": "^3.0.3",
+        "auto-launch": "^5.0.6"
+    },
+    "devDependencies": {
+        "electron-builder": "^24.0.0",
+        "concurrently": "^8.2.0"
+    },
+    "build": {
+        "appId": "com.zirominnu.enterprise",
+        "productName": "ZIRO MINNU ENTERPRISE",
+        "directories": {
+            "output": "dist",
+            "buildResources": "build"
+        },
+        "files": [
+            "src/**/*",
+            "backend/**/*",
+            "scripts/**/*",
+            "build/**/*",
+            "node_modules/**/*"
+        ],
+        "win": {
+            "target": [
+                {
+                    "target": "nsis",
+                    "arch": ["x64", "ia32"]
+                }
+            ],
+            "icon": "build/icon.ico",
+            "requestedExecutionLevel": "requireAdministrator"
+        },
+        "nsis": {
+            "oneClick": False,
+            "perMachine": True,
+            "allowElevation": True,
+            "allowToChangeInstallationDirectory": True,
+            "installerIcon": "build/icon.ico",
+            "uninstallerIcon": "build/icon.ico",
+            "installerHeaderIcon": "build/icon.ico",
+            "createDesktopShortcut": True,
+            "createStartMenuShortcut": True,
+            "shortcutName": "ZIRO MINNU ENTERPRISE",
+            "include": "build/installer.nsh",
+            "license": "docs/LICENSE.txt"
+        }
+    }
+}
+
+with open(os.path.join(base_dir, "package.json"), "w") as f:
+    json.dump(package_json, f, indent=2)
+
+print("✅ Project structure created successfully!")
+print(f"📁 Location: {base_dir}")
